@@ -14,21 +14,8 @@ A cloud-native Spring Boot 4 REST microservice for managing contact details, bac
 - **API Documentation:** OpenAPI 3 / Swagger UI
 - **Build & Containerization:** Gradle, Multi-stage Docker build (non-root container running on port `90`)
 
-```text
-Client / Swagger UI
-        │
-        ▼  (HTTP :90)
-┌─────────────────────────┐       ┌──────────────────────────┐
-│   contact-ms (Docker)   │──────▶│   AWS Secrets Manager    │
-│    Spring Boot 4 App    │       │  (RDS Master Credentials) │
-└───────────┬─────────────┘       └──────────────────────────┘
-            │
-     ┌──────┴──────┐
-     ▼             ▼
-┌─────────┐   ┌──────────────┐
-│  Redis  │   │  RDS MySQL   │
-│ (Cache) │   │ (Persistent) │
-└─────────┘   └──────────────┘
+<img width="1376" height="768" alt="image" src="https://github.com/user-attachments/assets/6575db04-c990-49a3-badd-ca3c57122b4b" />
+
 ```
 
 ---
