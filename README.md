@@ -32,36 +32,6 @@ flowchart LR
     App <-->|"3. Cache Lookups / Evictions<br/>(TLS / Port 6379)"| Redis
 ```
 
-### Text / ASCII Architecture Overview
-
-```text
-User / Client (Swagger UI)
-        │
-        ▼  HTTP :90 (via Internal VPN / Direct Connect)
-┌──────────────────────────────────────────────────────────────────────────────┐
-│ Amazon VPC (Custom, Isolated)                                                │
-│  ┌────────────────────────────────────────────────────────────────────────┐  │
-│  │ Isolated Private Subnets (No Internet / No NAT Gateway)                │  │
-│  │                                                                        │  │
-│  │  ┌──────────────────────────────┐   1. Fetch Secrets (HTTPS :443)      │  │
-│  │  │ Amazon EC2 (Private Subnet)  │──────────────────▶┌───────────────┐  │  │
-│  │  │ ┌──────────────────────────┐ │                   │ AWS           │  │  │
-│  │  │ │ contact-ms (Docker)      │ │                   │ PrivateLink   │──┼──▶ AWS Secrets
-│  │  │ │ Spring Boot 4 / Java 25  │ │                   │ VPC Endpoint  │  │    Manager
-│  │  │ └──────────────────────────┘ │                   └───────────────┘  │  │
-│  │  └──────┬───────────────┬───────┘                                      │  │
-│  │         │               │                                              │  │
-│  │         │ 2. MySQL      │ 3. Redis (TLS)                               │  │
-│  │         │    :3306      │    :6379                                     │  │
-│  │         ▼               ▼                                              │  │
-│  │  ┌────────────┐  ┌──────────────┐                                      │  │
-│  │  │ Amazon RDS │  │ ElastiCache  │                                      │  │
-│  │  │   MySQL    │  │    Redis     │                                      │  │
-│  │  └────────────┘  └──────────────┘                                      │  │
-│  └────────────────────────────────────────────────────────────────────────┘  │
-└──────────────────────────────────────────────────────────────────────────────┘
-```
-
 ---
 
 ## Tech Stack
