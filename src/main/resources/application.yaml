@@ -1,0 +1,87 @@
+spring:
+  application:
+    name: contact-ms
+
+  # 1. Fetch RDS credentials (JSON with "username" and "password") from AWS Secrets Manager
+  config:
+    import: "aws-secretsmanager:${RDS_SECRET_ARN}"
+
+  cloud:
+    aws:
+      region:
+        static: ${AWS_REGION:us-east-1}
+
+  # 2. RDS MySQL Datasource + HikariCP Connection Pool
+  datasource:
+    url: jdbc:mysql://${RDS_ENDPOINT}/appdb?useSSL=true&requireSSL=true&serverTimezone=UTC
+    username: ${username}
+    password: ${password}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      pool-name: ContactMsHikariPool
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  # 3. Spring Data JPA & Hibernate
+  jpa:
+    open-in-view: false # Prevents holding DB connections open during HTTP view/JSON serialization
+    hibernate:
+      ddl-auto: ${DDL_AUTO:update} # Defaults to 'validate' for safety; override with 'update' in dev
+    show-sql: false # Keep false in production; control SQL logs via logging.level below
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          batch_size: 25
+        order_inserts: true
+        order_updates: true
+
+  # 4. ElastiCache Redis (TLS enabled to match redis.tf)
+  data:
+    redis:
+      host: ${REDIS_HOST}
+      port: 6379
+      timeout: 2000ms
+      ssl:
+        enabled: true
+
+  cache:
+    type: redis
+    redis:
+      time-to-live: 10m
+      key-prefix: "contact-ms:"
+      use-key-prefix: true
+
+server:
+  port: 90
+  shutdown: graceful # Allows active HTTP requests to finish before stopping the container/EC2 process
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint: # Note: In Spring Boot 3/4, 'health' lives under 'management.endpoint' (singular)
+    health:
+      show-details: never
+      probes:
+        enabled: true # Exposes /actuator/health/liveness and /actuator/health/readiness
+
+# Control SQL logging cleanly without cluttering stdout via show-sql
+logging:
+  level:
+    root: INFO
+    org.hibernate.SQL: ${SQL_LOG_LEVEL:DEBUG} # Set SQL_LOG_LEVEL=DEBUG in dev to inspect SQL
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+    enabled: ${SWAGGER_ENABLED:true}
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: ${SWAGGER_ENABLED:true}
+    operations-sorter: method
+    tags-sorter: alpha

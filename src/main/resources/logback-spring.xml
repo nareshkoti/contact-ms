@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+
+    <!-- Include Spring Boot's default logging colors and patterns -->
+    <include resource="org/springframework/boot/logging/logback/defaults.xml" />
+
+    <!-- Console Appender Configuration -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <!-- Uses Spring Boot's standard colorized console pattern -->
+            <pattern>${CONSOLE_LOG_PATTERN}</pattern>
+            <charset>utf8</charset>
+        </encoder>
+    </appender>
+
+    <!-- 1. Your Application Logs -->
+    <!-- Set to DEBUG to see your business logic and query parameters clearly -->
+    <logger name="com.naresh.greet" level="DEBUG" />
+
+    <!-- 2. Database & SQL Logging Controls -->
+    <!-- Logs Hibernate SQL statements -->
+    <logger name="org.hibernate.SQL" level="DEBUG" />
+    <!-- Logs Hibernate SQL binding parameters (values replaced for '?') -->
+    <logger name="org.hibernate.orm.results" level="TRACE" />
+    <!-- Alternative for older Hibernate engines to bind parameters safely -->
+    <logger name="org.hibernate.type.descriptor.sql" level="TRACE" />
+
+    <!-- 3. Third-Party Framework Noise Reduction -->
+    <!-- Keeps Spring Framework logs lean unless errors happen -->
+    <logger name="org.springframework" level="INFO" />
+    <!-- Suppresses noisy Tomcat / Web Server logs -->
+    <logger name="org.apache.catalina" level="INFO" />
+    <logger name="org.apache.coyote" level="INFO" />
+
+    <!-- Root Logger: Fallback level for everything else -->
+    <root level="INFO">
+        <appender-ref ref="CONSOLE" />
+    </root>
+
+</configuration>

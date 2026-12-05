@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: contact-mysql
+    restart: always
+    # Forces case-insensitivity for database table structures if your JPA entities require it
+    command: --lower_case_table_names=1
+    environment:
+      MYSQL_ROOT_PASSWORD: Test123
+      MYSQL_DATABASE: contact
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-pTest123"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - contact-network
+
+  contact-ms:
+    image: kenaresh45/contact:1.0
+    container_name: contact-ms
+    restart: always
+    ports:
+      - "8080:8080"
+    environment:
+      # Direct connection string routing to the internal mysql service name
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/contact?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: Test123
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - contact-network
+
+# Permanent volumes block mapped to the EC2 local storage
+volumes:
+  mysql_data:
+    driver: local
+
+networks:
+  contact-network:
+    driver: bridge
